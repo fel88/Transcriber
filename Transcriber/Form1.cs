@@ -128,8 +128,12 @@ namespace Transcriber
             if (rec == null || rec.WaveFormat == null)
                 return;
 
+            if (!rec.IsRecording)
+                return;
+
             toolStripStatusLabel1.Text = "Stopped";
             rec.StopRecording();
+
             string res = string.Empty;
             var data = rec.Stream.ToArray();
             RawSourceWaveStream provider = new RawSourceWaveStream(
@@ -178,6 +182,8 @@ namespace Transcriber
         private void toolStripButton3_Click(object sender, EventArgs e)
         {
             var d = AutoDialog.DialogHelpers.StartDialog();
+            d.CellStep += 20;
+
             var ggufPath = d.AddString("GGUF path", Configs.GGUFPath);
             var transcribeEnabled = d.AddBool("Auto transcribing", Configs.AutoTranscribing);
             var runtimeTranscribing = d.AddBool("Runtime transcribing", Configs.RuntimeTranscribing);

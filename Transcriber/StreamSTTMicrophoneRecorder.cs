@@ -19,6 +19,8 @@ namespace Transcriber
         public WaveFormat WaveFormat;
         public string CurrentText;
         public Action TextChanged;
+
+        public bool IsRecording;
         public void StartRecording()
         {
             // Use default microphone (DeviceNumber = 0) and 16 kHz, 16-bit mono format
@@ -70,15 +72,17 @@ namespace Transcriber
                     waveSource.Dispose();
                     waveSource = null;
                 }
+                IsRecording = false;
             };
 
             // waveFile = new WaveFileWriter(outputFilePath, waveSource.WaveFormat);
             waveSource.StartRecording();
+            IsRecording = true;
         }
 
         public void StopRecording()
-        {
-            waveSource?.StopRecording();
+        {            
+            waveSource?.StopRecording();            
         }
     }
 
