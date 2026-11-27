@@ -505,7 +505,7 @@ public static class TranscribeCommand
         }
         var model = Model.Load(modelPath, p =>
         {
-            p.WithBackend(choice.Backend);
+            p.WithBackend(choice.Backend);            
             if (choice.Device is not null)
             {
                 p.WithDevice(choice.Device);
@@ -515,7 +515,7 @@ public static class TranscribeCommand
         return model;
     }
 
-    
+    public static Model model;
     private static string Decode(
 
      CliOptions options,
@@ -532,15 +532,17 @@ public static class TranscribeCommand
         }
 
         //      stdout.WriteLine($"audio : {Fmt.Samples(totalSamples)} samples = {totalSamples / (double)WindowPlanner.SampleRate:F1}s @ 16kHz mono");
-
-        using var model = Model.Load(modelPath, p =>
+        if (model == null)
         {
-            p.WithBackend(choice.Backend);
-            if (choice.Device is not null)
+            model = Model.Load(modelPath, p =>
             {
-                p.WithDevice(choice.Device);
-            }
-        });
+                p.WithBackend(choice.Backend);
+                if (choice.Device is not null)
+                {
+                    p.WithDevice(choice.Device);
+                }
+            });
+        }
         string modelLabel = $"{model.Architecture}/{model.Variant}";
         //   stdout.WriteLine($"model : {modelLabel}");
         //    stdout.WriteLine($"compute: {DescribeCompute(choice, model)}");
