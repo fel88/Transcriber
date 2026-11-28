@@ -21,7 +21,7 @@ namespace SileroVad
         private const int FallbackSampleRate = 16000;
 
         /// <summary>One detector for the whole application; it is stateless between calls.</summary>
-        private static readonly Vad Vad = new();
+        public static readonly Vad Vad = new();
 
         public static SpeechExtractionResult ExtractSpeechByChunks(string filePath, VadOptions? options = null)
         {

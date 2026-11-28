@@ -40,6 +40,8 @@
             transcribeToolStripMenuItem = new ToolStripMenuItem();
             copyTextToolStripMenuItem = new ToolStripMenuItem();
             deleteToolStripMenuItem = new ToolStripMenuItem();
+            actionsToolStripMenuItem = new ToolStripMenuItem();
+            vADSplitToSegmentsToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1 = new ToolStrip();
             toolStripButton1 = new ToolStripButton();
             toolStripButton2 = new ToolStripButton();
@@ -54,8 +56,7 @@
             splitContainer1 = new SplitContainer();
             richTextBox1 = new RichTextBox();
             timer1 = new System.Windows.Forms.Timer(components);
-            actionsToolStripMenuItem = new ToolStripMenuItem();
-            vADSplitToSegmentsToolStripMenuItem = new ToolStripMenuItem();
+            timer2 = new System.Windows.Forms.Timer(components);
             contextMenuStrip1.SuspendLayout();
             toolStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
@@ -104,13 +105,13 @@
             // 
             contextMenuStrip1.Items.AddRange(new ToolStripItem[] { saveWavToolStripMenuItem, playToolStripMenuItem, transcribeToolStripMenuItem, copyTextToolStripMenuItem, deleteToolStripMenuItem, actionsToolStripMenuItem });
             contextMenuStrip1.Name = "contextMenuStrip1";
-            contextMenuStrip1.Size = new Size(181, 158);
+            contextMenuStrip1.Size = new Size(127, 136);
             // 
             // saveWavToolStripMenuItem
             // 
             saveWavToolStripMenuItem.Image = Properties.Resources.disk_return;
             saveWavToolStripMenuItem.Name = "saveWavToolStripMenuItem";
-            saveWavToolStripMenuItem.Size = new Size(180, 22);
+            saveWavToolStripMenuItem.Size = new Size(126, 22);
             saveWavToolStripMenuItem.Text = "save wav";
             saveWavToolStripMenuItem.Click += saveWavToolStripMenuItem_Click;
             // 
@@ -118,7 +119,7 @@
             // 
             playToolStripMenuItem.Image = Properties.Resources.headphone;
             playToolStripMenuItem.Name = "playToolStripMenuItem";
-            playToolStripMenuItem.Size = new Size(180, 22);
+            playToolStripMenuItem.Size = new Size(126, 22);
             playToolStripMenuItem.Text = "play";
             playToolStripMenuItem.Click += playToolStripMenuItem_Click;
             // 
@@ -126,7 +127,7 @@
             // 
             transcribeToolStripMenuItem.Image = Properties.Resources.keyboard_full_wireless;
             transcribeToolStripMenuItem.Name = "transcribeToolStripMenuItem";
-            transcribeToolStripMenuItem.Size = new Size(180, 22);
+            transcribeToolStripMenuItem.Size = new Size(126, 22);
             transcribeToolStripMenuItem.Text = "transcribe";
             transcribeToolStripMenuItem.Click += transcribeToolStripMenuItem_Click;
             // 
@@ -134,7 +135,7 @@
             // 
             copyTextToolStripMenuItem.Image = Properties.Resources.document_copy;
             copyTextToolStripMenuItem.Name = "copyTextToolStripMenuItem";
-            copyTextToolStripMenuItem.Size = new Size(180, 22);
+            copyTextToolStripMenuItem.Size = new Size(126, 22);
             copyTextToolStripMenuItem.Text = "copy text";
             copyTextToolStripMenuItem.Click += copyTextToolStripMenuItem_Click;
             // 
@@ -142,9 +143,24 @@
             // 
             deleteToolStripMenuItem.Image = Properties.Resources.cross;
             deleteToolStripMenuItem.Name = "deleteToolStripMenuItem";
-            deleteToolStripMenuItem.Size = new Size(180, 22);
+            deleteToolStripMenuItem.Size = new Size(126, 22);
             deleteToolStripMenuItem.Text = "delete";
             deleteToolStripMenuItem.Click += deleteToolStripMenuItem_Click;
+            // 
+            // actionsToolStripMenuItem
+            // 
+            actionsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { vADSplitToSegmentsToolStripMenuItem });
+            actionsToolStripMenuItem.Image = Properties.Resources.equalizer;
+            actionsToolStripMenuItem.Name = "actionsToolStripMenuItem";
+            actionsToolStripMenuItem.Size = new Size(126, 22);
+            actionsToolStripMenuItem.Text = "actions";
+            // 
+            // vADSplitToSegmentsToolStripMenuItem
+            // 
+            vADSplitToSegmentsToolStripMenuItem.Name = "vADSplitToSegmentsToolStripMenuItem";
+            vADSplitToSegmentsToolStripMenuItem.Size = new Size(192, 22);
+            vADSplitToSegmentsToolStripMenuItem.Text = "VAD: split to segments";
+            vADSplitToSegmentsToolStripMenuItem.Click += vADSplitToSegmentsToolStripMenuItem_Click;
             // 
             // toolStrip1
             // 
@@ -272,20 +288,11 @@
             timer1.Interval = 20;
             timer1.Tick += timer1_Tick;
             // 
-            // actionsToolStripMenuItem
+            // timer2
             // 
-            actionsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { vADSplitToSegmentsToolStripMenuItem });
-            actionsToolStripMenuItem.Image = Properties.Resources.equalizer;
-            actionsToolStripMenuItem.Name = "actionsToolStripMenuItem";
-            actionsToolStripMenuItem.Size = new Size(180, 22);
-            actionsToolStripMenuItem.Text = "actions";
-            // 
-            // vADSplitToSegmentsToolStripMenuItem
-            // 
-            vADSplitToSegmentsToolStripMenuItem.Name = "vADSplitToSegmentsToolStripMenuItem";
-            vADSplitToSegmentsToolStripMenuItem.Size = new Size(192, 22);
-            vADSplitToSegmentsToolStripMenuItem.Text = "VAD: split to segments";
-            vADSplitToSegmentsToolStripMenuItem.Click += vADSplitToSegmentsToolStripMenuItem_Click;
+            timer2.Enabled = true;
+            timer2.Interval = 25;
+            timer2.Tick += timer2_Tick;
             // 
             // Form1
             // 
@@ -339,5 +346,6 @@
         private ColumnHeader columnHeader4;
         private ToolStripMenuItem actionsToolStripMenuItem;
         private ToolStripMenuItem vADSplitToSegmentsToolStripMenuItem;
+        private System.Windows.Forms.Timer timer2;
     }
 }

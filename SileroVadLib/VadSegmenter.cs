@@ -43,6 +43,8 @@ namespace SileroVad
         /// <summary>Samples of padding applied to both sides of a segment.</summary>
         public int SpeechPadSamples { get; }
 
+        public Action StartSegment;
+        public Action<VadSpeech> NewSegment;
         /// <summary>
         /// Feeds the probability of one window. Segments that finished with this window are appended to
         /// <paramref name="closedSegments"/> without padding.
@@ -76,6 +78,7 @@ namespace SileroVad
                 _triggered = true;
                 _segmentOpen = true;
                 _current.Start = position;
+                StartSegment?.Invoke();
                 return;
             }
 
@@ -88,6 +91,8 @@ namespace SileroVad
 
                     _current.End = prevEnd;
                     closedSegments.Add(_current);
+                    NewSegment?.Invoke(_current);
+
                     _current = new VadSpeech();
                     _segmentOpen = false;
 
@@ -109,6 +114,8 @@ namespace SileroVad
                 {
                     _current.End = _prevEnd;
                     closedSegments.Add(_current);
+                    NewSegment?.Invoke(_current);
+
                     _current = new VadSpeech();
 
                     // Previously reached silence (< neg_threshold) and is still not speech (< threshold).
@@ -132,6 +139,8 @@ namespace SileroVad
 
                     _current.End = position;
                     closedSegments.Add(_current);
+                    NewSegment?.Invoke(_current);
+
                     _current = new VadSpeech();
 
                     if (inPause)
@@ -173,6 +182,8 @@ namespace SileroVad
                     if (_current.End - _current.Start > _minSpeechSamples)
                     {
                         closedSegments.Add(_current);
+                        NewSegment?.Invoke(_current);
+
                     }
 
                     _current = new VadSpeech();

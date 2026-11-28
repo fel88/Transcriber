@@ -5,5 +5,6 @@ namespace Transcriber
         public static string GGUFPath;
         public static bool AutoTranscribing;
         public static bool RuntimeTranscribing;
+        public static bool RuntimeSlicing;
     }
 }

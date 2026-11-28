@@ -8,7 +8,6 @@ using TranscribeCppSharp;
 using TranscribeCppSharp.Audio;
 using TranscribeCppSharp.Cli;
 using TranscribeCppSharp.Interop;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using static TranscribeCppSharp.Cli.TranscribeCommand;
 
 namespace Transcriber
@@ -19,7 +18,21 @@ namespace Transcriber
         {
             InitializeComponent();
             LoadConfig();
+            rec.StartSegment = () =>
+            {
+
+            };
+            rec.NewSegment = (seg) =>
+            {
+                var data = rec.vadAccumBytes.ToArray();
+                var lvi = AddLine(data, rec.WaveFormat, seg.Duration(rec.WaveFormat.SampleRate), "");
+                lock (decodeQueue)
+                    decodeQueue.Enqueue(lvi);
+            };
+
         }
+
+        Queue<ListViewItem> decodeQueue = new Queue<ListViewItem>();
 
         StreamSTTMicrophoneRecorder rec = new StreamSTTMicrophoneRecorder();
         private void button1_Click(object sender, EventArgs e)
@@ -168,6 +181,9 @@ namespace Transcriber
                     case "runtimeTranscribing":
                         Configs.RuntimeTranscribing = bool.Parse(item.Value);
                         break;
+                    case "runtimeSlicing":
+                        Configs.RuntimeSlicing = bool.Parse(item.Value);
+                        break;
                 }
             }
         }
@@ -178,6 +194,7 @@ namespace Transcriber
             root.Add(new XElement("setting", new XAttribute("name", "ggufPath"), new XCData(Configs.GGUFPath)));
             root.Add(new XElement("setting", new XAttribute("name", "autoTranscribing"), Configs.AutoTranscribing));
             root.Add(new XElement("setting", new XAttribute("name", "runtimeTranscribing"), Configs.RuntimeTranscribing));
+            root.Add(new XElement("setting", new XAttribute("name", "runtimeSlicing"), Configs.RuntimeSlicing));
             File.WriteAllText("config.xml", root.ToString());
         }
 
@@ -189,6 +206,7 @@ namespace Transcriber
             var ggufPath = d.AddString("GGUF path", Configs.GGUFPath);
             var transcribeEnabled = d.AddBool("Auto transcribing", Configs.AutoTranscribing);
             var runtimeTranscribing = d.AddBool("Runtime transcribing", Configs.RuntimeTranscribing);
+            var runtimeSlicing = d.AddBool("Runtime slicing", Configs.RuntimeSlicing);
 
             if (!d.ShowDialog())
                 return;
@@ -196,6 +214,7 @@ namespace Transcriber
             Configs.GGUFPath = ggufPath.Value;
             Configs.AutoTranscribing = transcribeEnabled.Value;
             Configs.RuntimeTranscribing = runtimeTranscribing.Value;
+            Configs.RuntimeSlicing = runtimeSlicing.Value;
             SaveConfig();
         }
 
@@ -290,15 +309,22 @@ namespace Transcriber
             AddLine(result.Data, result.Format, result.totalTime, res);
         }
 
-        private void AddLine(byte[] Data, WaveFormat Format, TimeSpan totalTime, string res)
+        private ListViewItem AddLine(byte[] Data, WaveFormat Format, TimeSpan totalTime, string res)
         {
-            listView1.Items.Add(new ListViewItem([DateTime.Now.ToShortTimeString(),
+            var lvi = new ListViewItem([DateTime.Now.ToShortTimeString(),
                 $"{Math.Round((totalTime.TotalSeconds),2)}s",
                 SizeSuffix(Data.Length),
                 res])
             {
                 Tag = new TranscribeResult(res, Data, Format)
-            });
+            };
+            listView1.Items.Add(lvi);
+            if (listView1.Items.Count > 0)
+            {
+                int lastIndex = listView1.Items.Count - 1;
+                listView1.EnsureVisible(lastIndex);                
+            }
+            return lvi;
         }
 
 
@@ -363,11 +389,11 @@ namespace Transcriber
                 return memoryStream.ToArray();
             }
         }
+
         private async void vADSplitToSegmentsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (listView1.SelectedItems.Count == 0)
                 return;
-
 
 
             var lvi = listView1.SelectedItems[0].Tag as TranscribeResult;
@@ -384,7 +410,7 @@ namespace Transcriber
                 var start = segment.Start / (double)sampleRate;
                 var end = segment.End / (double)sampleRate;
 
-                provider.Seek(0,SeekOrigin.Begin);
+                provider.Seek(0, SeekOrigin.Begin);
                 ISampleProvider trimmed = provider.ToSampleProvider()
       .Skip(TimeSpan.FromSeconds(start))
       .Take(TimeSpan.FromSeconds(end - start));
@@ -418,6 +444,25 @@ namespace Transcriber
             //    //Console.WriteLine($"  {start,7:F3}s .. {end,7:F3}s  ({segment.Duration(result.SampleRate).TotalMilliseconds,7:F0} ms)");
             //}
 
+
+        }
+
+        private async void timer2_Tick(object sender, EventArgs e)
+        {
+            ListViewItem lvi = null;
+            TranscribeResult tr = null;
+            lock (decodeQueue)
+                if (decodeQueue.Any())
+                {
+                    lvi = decodeQueue.Dequeue();
+                    tr = lvi.Tag as TranscribeResult;
+                }
+
+            if (tr != null)
+            {
+                var res = await DecodeRawWav(tr.Data, rec.WaveFormat);
+                lvi.SubItems[3].Text = res;
+            }
 
         }
     }
