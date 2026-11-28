@@ -8,6 +8,7 @@ A small tool to record audio and transcribe it using GGUF models like Parakeet
 
 
 ## References:
-https://github.com/manuc66/TranscribeCppSharp
+ * https://github.com/manuc66/TranscribeCppSharp
+ * https://github.com/DimQ1/SileroVad
 
 <sub>Some icons by [Yusuke Kamiyamane](http://p.yusukekamiyamane.com/). Licensed under a [Creative Commons Attribution 3.0 License](http://creativecommons.org/licenses/by/3.0/)</sub>
