@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ParakeetLib\ParakeetLib.csproj" />
+    <ProjectReference Include="..\SileroVadLib\SileroVadLib.csproj" />
   </ItemGroup>
 
   <ItemGroup>

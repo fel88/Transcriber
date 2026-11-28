@@ -1,6 +1,8 @@
 using Microsoft.VisualBasic;
 using NAudio.Wave;
+using SileroVad;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using TranscribeCppSharp;
 using TranscribeCppSharp.Audio;
@@ -72,7 +74,7 @@ namespace Transcriber
         WaveOut currentPlaywaveOut;
 
         Session RuntimeSession;
-        
+
         private void toolStripButton1_Click(object sender, EventArgs e)
         {
             if (Configs.RuntimeTranscribing)
@@ -332,15 +334,91 @@ namespace Transcriber
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            if (lastWavProvider != null && currentPlaywaveOut.PlaybackState == PlaybackState.Playing)
+            if (lastWavProvider == null || currentPlaywaveOut.PlaybackState != PlaybackState.Playing)
+                return;
+
+            double currentMs = lastWavProvider.CurrentTime.TotalSeconds;
+            double total = lastWavProvider.TotalTime.TotalSeconds;
+
+            double percentage = (double)lastWavProvider.Position / lastWavProvider.Length * 100;
+
+            toolStripStatusLabel3.Text = $"{Math.Round(currentMs, 2)}s / {Math.Round(total, 2)}s   {Math.Round(percentage, 2)}%";
+        }
+
+        public static byte[] GetPcm16Bytes(ISampleProvider sampleProvider)
+        {
+            // Convert float samples back to 16-bit PCM byte stream
+            IWaveProvider waveProvider = sampleProvider.ToWaveProvider16();
+
+            using (var memoryStream = new MemoryStream())
             {
-                double currentMs = lastWavProvider.CurrentTime.TotalSeconds;
-                double total = lastWavProvider.TotalTime.TotalSeconds;
+                byte[] buffer = new byte[4096];
+                int bytesRead;
 
-                double percentage = (double)lastWavProvider.Position / lastWavProvider.Length * 100;
+                while ((bytesRead = waveProvider.Read(buffer)) > 0)
+                {
+                    memoryStream.Write(buffer, 0, bytesRead);
+                }
 
-                toolStripStatusLabel3.Text = $"{Math.Round(currentMs, 2)}s / {Math.Round(total, 2)}s   {Math.Round(percentage, 2)}%";
+                return memoryStream.ToArray();
             }
+        }
+        private async void vADSplitToSegmentsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (listView1.SelectedItems.Count == 0)
+                return;
+
+
+
+            var lvi = listView1.SelectedItems[0].Tag as TranscribeResult;
+
+            var provider = new RawSourceWaveStream(
+                                     new MemoryStream(lvi.Data), lvi.Format);
+
+
+            //var result = SpeechExtractor.ExtractSpeech(filePath);
+            var speeches = SpeechExtractor.ExtractSpeech(provider);
+            foreach (var segment in speeches)
+            {
+                var sampleRate = lvi.Format.SampleRate;
+                var start = segment.Start / (double)sampleRate;
+                var end = segment.End / (double)sampleRate;
+
+                provider.Seek(0,SeekOrigin.Begin);
+                ISampleProvider trimmed = provider.ToSampleProvider()
+      .Skip(TimeSpan.FromSeconds(start))
+      .Take(TimeSpan.FromSeconds(end - start));
+
+                //var result = GetRawAudioBytes(ofd.FileName);
+                var data = GetPcm16Bytes(trimmed);
+                Stopwatch timer = Stopwatch.StartNew();
+                var res = await DecodeRawWav(data, lvi.Format);
+                timer.Stop();
+                toolStripStatusLabel1.Text = $"Processed in {timer.ElapsedMilliseconds}ms";
+                AddLine(data, lvi.Format, TimeSpan.FromSeconds(end - start), res);
+
+            }
+            //var audioSpeech = VadHelper.GetSpeechSamples(total, speeches);
+
+            //var outputPath = Path.ChangeExtension(filePath, "speech") + ".wav";
+            //using var fileWriter = new WaveFileWriter(outputPath, new WaveFormat(sampleRate, 1));
+            //foreach (var sample in audioSpeech)
+            //{
+            //    fileWriter.WriteSample(sample);
+            //}
+
+            //fileWriter.Flush();
+
+            //var ss= new SpeechExtractionResult(outputPath, speeches, sampleRate);
+
+            //foreach (var segment in result.Segments)
+            //{
+            //    var start = segment.Start / (double)result.SampleRate;
+            //    var end = segment.End / (double)result.SampleRate;
+            //    //Console.WriteLine($"  {start,7:F3}s .. {end,7:F3}s  ({segment.Duration(result.SampleRate).TotalMilliseconds,7:F0} ms)");
+            //}
+
+
         }
     }
 }

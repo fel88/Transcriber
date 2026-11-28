@@ -12,8 +12,4 @@
     <PackageReference Include="TranscribeCppSharp.Native.win-x64" Version="0.4.1" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Transcriber.Common\Transcriber.Common.csproj" />
-  </ItemGroup>
-
 </Project>
